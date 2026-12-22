@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Download Suno - Unduh MP3 Gratis</title>
+<title>Download Suno - Unduh Audio Gratis</title>
 <meta name="description" content="Tempel link lagu Suno (termasuk link pendek suno.com/s/...), dengarkan, lalu unduh audio dan cover secara gratis.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f0c29,#302b63,#24243e);color:#fff;min-height:100vh}
@@ -37,7 +37,7 @@ audio{width:100%;margin:12px 0}
 </section>
 <div id="results"></div>
 <section class="steps"><h2>Cara pakai</h2><ol><li>Buka lagu kamu di <b>suno.com</b>, salin link bagikannya — link pendek <code>suno.com/s/…</code> juga bisa langsung ditempel.</li><li>Tempel link di kotak di atas, lalu klik <b>Ambil Lagu</b>. Link pendek akan dipecahkan otomatis, tunggu beberapa detik.</li><li>Klik <b>Unduh Audio</b> atau <b>Unduh Cover</b>. Kalau unduhan tidak mulai, klik kanan tombol lalu pilih “Simpan tautan sebagai…”.</li></ol></section>
-<footer>Situs ini mengambil tautan file publik lagu dari Suno berdasarkan link yang kamu tempel. Untuk memecahkan link pendek, link tersebut dikirim ke layanan pemanjang link publik. Gunakan hanya untuk lagu milikmu sendiri atau yang kamu punya izin unduh. Tidak berafiliasi dengan Suno.</footer>
+<footer>Situs ini mengambil tautan file publik lagu dari Suno berdasarkan link yang kamu tempel. Untuk memecahkan link pendek, link tersebut dikirim ke layanan pemanjang link publik. Gunakan hanya untuk lagu milikmu sendiri atau yang kamu punya izin unduh. Tidak berafiliasi dengan Suno. Versi 6.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -83,7 +83,7 @@ async function fetchSong(id){
   try{
    const d=JSON.parse(await fetchText(url));
    const media=(d.media_urls||[]).filter(m=>m&&m.url);
-   const audio=(media[0]&&media[0].url)||d.audio_url||'';
+   let audio=(media[0]&&media[0].url)||d.audio_url||'';if(audio.includes('cdn1.suno.ai')&&!audio.includes('Signature='))audio='https://d2lwuy8qc234o3.cloudfront.net/1/clip/'+id+'.m4a';
    if(audio)return{title:d.title||'',audio:audio,cover:d.image_large_url||d.image_url||''};
   }catch(e){}
  }
@@ -96,17 +96,17 @@ async function download(url,name,btn){
   const type=r.headers.get('content-type')||'';
   if(/xml|html|json/.test(type))throw 0;
   const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);btn.textContent='✅ Terunduh'
- }catch(e){window.open(url,'_blank');btn.textContent=old}
+ }catch(e){if(url.includes('cdn1.suno.ai')||url.includes('forbidden')){show('Unduhan gagal, coba klik Ambil Lagu lagi.','err')}else window.open(url,'_blank');btn.textContent=old}
  setTimeout(()=>btn.textContent=old,2500);
 }
 function addSong(id,i,info){
- const audio=(info&&info.audio)||('https://cdn1.suno.ai/'+id+'.mp3');
+ let audio=(info&&info.audio)||'';if(!audio||audio.includes('forbidden')||(audio.includes('cdn1.suno.ai')&&!audio.includes('Signature=')))audio='https://d2lwuy8qc234o3.cloudfront.net/1/clip/'+id+'.m4a';
  const cover=(info&&info.cover)||('https://cdn2.suno.ai/image_'+id+'.jpeg');
  const title=(info&&info.title)||('Lagu Suno '+(i+1));
  const ext=(audio.split('?')[0].match(/\.([a-z0-9]+)$/i)||[])[1]||'mp3';
  const base=title.replace(/[^\w\- ]+/g,'').trim()||('suno-'+id);
  const d=document.createElement('article');d.className='song';
- d.innerHTML='<img alt="Cover lagu" src="'+esc(cover)+'" onerror="this.style.display=\'none\'">'+'<div class="info"><h2>'+esc(title)+'</h2><div class="id">ID: '+id+'</div><audio controls preload="metadata" src="'+esc(audio)+'"></audio><div class="row"><button class="primary dl-audio">⬇ Unduh Audio ('+ext.toUpperCase()+')</button><button class="ghost dl-cover">🖼 Unduh Cover</button><a class="btn ghost" target="_blank" rel="noopener" href="https://suno.com/song/'+id+'">Buka di Suno ↗</a></div></div>';
+ d.innerHTML='<img alt="Cover lagu" src="'+esc(cover)+'" onerror="this.style.display=\'none\'">'+'<div class="info"><h2>'+esc(title)+'</h2><div class="id">ID: '+id+'</div><iframe title="Pemutar Suno" src="https://suno.com/embed/'+id+'" style="width:100%;height:260px;border:0;border-radius:14px;margin:12px 0;background:#111" loading="lazy" allow="autoplay; encrypted-media"></iframe><div class="row"><button class="primary dl-audio">⬇ Unduh Audio ('+ext.toUpperCase()+')</button><button class="ghost dl-cover">🖼 Unduh Cover</button><a class="btn ghost" target="_blank" rel="noopener" href="https://suno.com/song/'+id+'">Buka di Suno ↗</a></div></div>';
  d.querySelector('.dl-audio').onclick=e=>download(audio,base+'.'+ext,e.currentTarget);
  d.querySelector('.dl-cover').onclick=e=>download(cover,base+'.jpeg',e.currentTarget);
  $('results').appendChild(d);
