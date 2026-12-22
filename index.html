@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Download Suno - Unduh Audio Gratis</title>
-<meta name="description" content="Tempel link lagu Suno (termasuk link pendek suno.com/s/...), dengarkan, lalu unduh audio dan cover secara gratis.">
+<title>Download Suno - Unduh MP3 Gratis</title>
+<meta name="description" content="Tempel link lagu Suno (termasuk link pendek suno.com/s/...), dengarkan, lalu Unduh MP3 dan cover secara gratis.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f0c29,#302b63,#24243e);color:#fff;min-height:100vh}
 .wrap{max-width:760px;margin:0 auto;padding:48px 20px 64px}
@@ -36,10 +36,10 @@ audio{width:100%;margin:12px 0}
 <div id="msg" role="status"></div>
 </section>
 <div id="results"></div>
-<section class="steps"><h2>Cara pakai</h2><ol><li>Buka lagu kamu di <b>suno.com</b>, salin link bagikannya — link pendek <code>suno.com/s/…</code> juga bisa langsung ditempel.</li><li>Tempel link di kotak di atas, lalu klik <b>Ambil Lagu</b>. Link pendek akan dipecahkan otomatis, tunggu beberapa detik.</li><li>Klik <b>Unduh Audio</b> atau <b>Unduh Cover</b>. Kalau unduhan tidak mulai, klik kanan tombol lalu pilih “Simpan tautan sebagai…”.</li></ol></section>
-<footer>Situs ini mengambil tautan file publik lagu dari Suno berdasarkan link yang kamu tempel. Untuk memecahkan link pendek, link tersebut dikirim ke layanan pemanjang link publik. Gunakan hanya untuk lagu milikmu sendiri atau yang kamu punya izin unduh. Tidak berafiliasi dengan Suno. Versi 6.</footer>
+<section class="steps"><h2>Cara pakai</h2><ol><li>Buka lagu kamu di <b>suno.com</b>, salin link bagikannya — link pendek <code>suno.com/s/…</code> juga bisa langsung ditempel.</li><li>Tempel link di kotak di atas, lalu klik <b>Ambil Lagu</b>. Link pendek akan dipecahkan otomatis, tunggu beberapa detik.</li><li>Klik <b>Unduh MP3</b> atau <b>Unduh Cover</b>. Kalau unduhan tidak mulai, klik kanan tombol lalu pilih “Simpan tautan sebagai…”.</li></ol></section>
+<footer>Situs ini mengambil tautan file publik lagu dari Suno berdasarkan link yang kamu tempel. Untuk memecahkan link pendek, link tersebut dikirim ke layanan pemanjang link publik. Gunakan hanya untuk lagu milikmu sendiri atau yang kamu punya izin unduh. Tidak berafiliasi dengan Suno. Versi 7 MP3.</footer>
 </main>
-<script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script><script>
 const $=id=>document.getElementById(id);
 const U='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 function show(t,cls){const m=$('msg');m.textContent=t;m.className=cls||''}
@@ -99,15 +99,15 @@ async function download(url,name,btn){
  }catch(e){if(url.includes('cdn1.suno.ai')||url.includes('forbidden')){show('Unduhan gagal, coba klik Ambil Lagu lagi.','err')}else window.open(url,'_blank');btn.textContent=old}
  setTimeout(()=>btn.textContent=old,2500);
 }
-function addSong(id,i,info){
+async function downloadMp3(url,name,btn){const old=btn.textContent;btn.disabled=true;btn.textContent='Mengonversi ke MP3…';try{if(typeof lamejs==='undefined')throw new Error('encoder MP3 belum termuat, periksa internet lalu coba lagi');show('MengUnduh MP3 lalu mengonversi ke MP3 di HP/browser kamu, tunggu sebentar…');const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const buf=await r.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();const decoded=await ctx.decodeAudioData(buf);const ch=Math.min(2,decoded.numberOfChannels);const enc=new lamejs.Mp3Encoder(ch,decoded.sampleRate,192);const left=decoded.getChannelData(0);const right=ch>1?decoded.getChannelData(1):left;const parts=[];const N=1152;for(let i=0;i<left.length;i+=N){const len=Math.min(N,left.length-i);const l=new Int16Array(len);const rr=new Int16Array(len);for(let j=0;j<len;j++){const a=Math.max(-1,Math.min(1,left[i+j]));l[j]=a<0?a*32768:a*32767;const b=Math.max(-1,Math.min(1,right[i+j]));rr[j]=b<0?b*32768:b*32767}const data=ch>1?enc.encodeBuffer(l,rr):enc.encodeBuffer(l);if(data.length)parts.push(new Uint8Array(data));if(i%(N*200)===0){btn.textContent='Mengonversi '+Math.round(i/left.length*100)+'%';await new Promise(res=>setTimeout(res,0))}}const end=enc.flush();if(end.length)parts.push(new Uint8Array(end));const blob=new Blob(parts,{type:'audio/mpeg'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);btn.textContent='✅ MP3 Terunduh';show('File MP3 terunduh: '+name+' ('+Math.round(blob.size/1024)+' KB). Cek folder Download di HP kamu.','ok');if(ctx.close)ctx.close()}catch(e){console.error(e);show('Konversi MP3 gagal di browser ini: '+((e&&e.message)||e)+'. Coba buka situs ini di Chrome HP lalu klik lagi.','err');btn.textContent='⬇ Unduh MP3 (coba lagi)'}btn.disabled=false;setTimeout(()=>{if(btn.textContent.includes('Terunduh'))btn.textContent=old},5000)} function addSong(id,i,info){
  let audio=(info&&info.audio)||'';if(!audio||audio.includes('forbidden')||(audio.includes('cdn1.suno.ai')&&!audio.includes('Signature=')))audio='https://d2lwuy8qc234o3.cloudfront.net/1/clip/'+id+'.m4a';
  const cover=(info&&info.cover)||('https://cdn2.suno.ai/image_'+id+'.jpeg');
  const title=(info&&info.title)||('Lagu Suno '+(i+1));
  const ext=(audio.split('?')[0].match(/\.([a-z0-9]+)$/i)||[])[1]||'mp3';
  const base=title.replace(/[^\w\- ]+/g,'').trim()||('suno-'+id);
  const d=document.createElement('article');d.className='song';
- d.innerHTML='<img alt="Cover lagu" src="'+esc(cover)+'" onerror="this.style.display=\'none\'">'+'<div class="info"><h2>'+esc(title)+'</h2><div class="id">ID: '+id+'</div><iframe title="Pemutar Suno" src="https://suno.com/embed/'+id+'" style="width:100%;height:260px;border:0;border-radius:14px;margin:12px 0;background:#111" loading="lazy" allow="autoplay; encrypted-media"></iframe><div class="row"><button class="primary dl-audio">⬇ Unduh Audio ('+ext.toUpperCase()+')</button><button class="ghost dl-cover">🖼 Unduh Cover</button><a class="btn ghost" target="_blank" rel="noopener" href="https://suno.com/song/'+id+'">Buka di Suno ↗</a></div></div>';
- d.querySelector('.dl-audio').onclick=e=>download(audio,base+'.'+ext,e.currentTarget);
+ d.innerHTML='<img alt="Cover lagu" src="'+esc(cover)+'" onerror="this.style.display=\'none\'">'+'<div class="info"><h2>'+esc(title)+'</h2><div class="id">ID: '+id+'</div><iframe title="Pemutar Suno" src="https://suno.com/embed/'+id+'" style="width:100%;height:260px;border:0;border-radius:14px;margin:12px 0;background:#111" loading="lazy" allow="autoplay; encrypted-media"></iframe><div class="row"><button class="primary dl-audio">⬇ Unduh MP3</button><button class="ghost dl-cover">🖼 Unduh Cover</button><a class="btn ghost" target="_blank" rel="noopener" href="https://suno.com/song/'+id+'">Buka di Suno ↗</a></div></div>';
+ d.querySelector('.dl-audio').onclick=e=>downloadMp3(audio,base+'.mp3',e.currentTarget);
  d.querySelector('.dl-cover').onclick=e=>download(cover,base+'.jpeg',e.currentTarget);
  $('results').appendChild(d);
 }
@@ -133,7 +133,7 @@ async function render(){
   addSong(uniq[i],i,await fetchSong(uniq[i]));
  }
  btn.disabled=false;
- if(uniq.length&&!failed.length)show(uniq.length+' lagu ditemukan. Klik Unduh Audio di bawah.','ok');
+ if(uniq.length&&!failed.length)show(uniq.length+' lagu ditemukan. Klik Unduh MP3 di bawah.','ok');
  else if(uniq.length)show(uniq.length+' lagu ditemukan. Yang gagal dipecahkan: '+failed.join(', ')+' — coba lagi sebentar lagi, atau buka link itu di Suno lalu tempel link lengkapnya.','err');
  else show('Link tidak bisa dipecahkan: '+failed.join(', ')+'. Pastikan linknya benar, coba lagi sebentar lagi, atau buka link itu di Suno lalu tempel link lengkap suno.com/song/…','err');
 }
