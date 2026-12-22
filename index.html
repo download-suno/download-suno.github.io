@@ -47,9 +47,9 @@ function findId(text,code){
  if(!text)return null;
  const pats=[
   new RegExp('song/('+U+')\\?sh='+code,'i'),
-  new RegExp('rel=["\\']canonical["\\'][^>]*song/('+U+')','i'),
-  new RegExp('property=["\\']og:url["\\'][^>]*song/('+U+')','i'),
-  new RegExp('"resolved_url"\\s*:\\s*"[^"]*song/('+U+')','i'),
+  new RegExp('rel=.canonical.[^>]*song/('+U+')','i'),
+  new RegExp('property=.og:url.[^>]*song/('+U+')','i'),
+  new RegExp('resolved_url[^ ]*song/('+U+')','i'),
   new RegExp('cdn1\\.suno\\.ai/('+U+')\\.mp3','i'),
   new RegExp('song/('+U+')','i')
  ];
