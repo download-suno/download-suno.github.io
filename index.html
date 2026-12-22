@@ -83,7 +83,7 @@ async function fetchSong(id){
   try{
    const d=JSON.parse(await fetchText(url));
    const media=(d.media_urls||[]).filter(m=>m&&m.url);
-   const audio=d.audio_url||(media[0]&&media[0].url)||'';
+   const audio=(media[0]&&media[0].url)||d.audio_url||'';
    if(audio)return{title:d.title||'',audio:audio,cover:d.image_large_url||d.image_url||''};
   }catch(e){}
  }
