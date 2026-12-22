@@ -139,7 +139,7 @@ async function render(){
 }
 $('go').onclick=render;
 $('clear').onclick=()=>{$('links').value='';$('results').innerHTML='';show('')};
-$('paste').onclick=async()=>{try{$('links').value=await navigator.clipboard.readText();render()}catch(e){show('Browser tidak mengizinkan membaca clipboard. Tempel manual dengan Ctrl+V.','err')}};
-$('links').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))render()});
+$('paste').onclick=async()=>{const ta=$('links');ta.focus();try{const t=await navigator.clipboard.readText();if(t&&t.trim()){ta.value=t.trim();render();return}throw new Error('kosong')}catch(e){ta.focus();ta.select();let ok=false;try{ok=document.execCommand('paste')}catch(_){}if(ok&&ta.value.trim())render();else show('Di HP: tekan lama kotak link di atas, lalu pilih Tempel — lagu akan diambil otomatis.','err')}};
+$('links').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))render()});$('links').addEventListener('paste',()=>setTimeout(()=>{if($('links').value.trim())render()},60));
 </script>
 </body></html>
